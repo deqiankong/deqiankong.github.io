@@ -96,7 +96,8 @@ main .work .caption { text-align: center; }
 figure { margin: 1.5rem 0 1.7rem; text-align: center; }
 figure img { max-width: 100%; height: auto; display: block; margin: 0 auto; mix-blend-mode: multiply; }
 figure .caption img.tex { display: inline; mix-blend-mode: normal; }
-figure video { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+figure video { max-width: 100%; height: auto; display: block; margin: 0 auto; mix-blend-mode: multiply; }
+figure img.plot { width: min(100%, 26rem); }   /* a small plot does not fill the column */
 
 /* publications: the complete record, by year */
 h2.year { font-size: 1.1rem; margin: 2.1rem 0 .55rem; }
@@ -221,3 +222,68 @@ footer .sep { margin: 0 .45rem; }
   table { font-size: .95em; }
   th, td { padding: .22rem .5rem; }
 }
+
+/* interactive figures (Figures 6 and 7): ink on paper, like the static figures */
+.ifig { margin: 1.6rem 0 1.8rem; }
+.ifig .ctrl { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .45rem 1.1rem; margin: 0 0 .6rem; font-size: .86em; }
+.ifig .seg { display: inline-flex; }
+.ifig .seg button, .ifig button.btn { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--rule); padding: .12rem .62rem; cursor: pointer; }
+.ifig .seg button + button { border-left: 0; }
+.ifig .seg button.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.ifig .seg button:focus-visible, .ifig button.btn:focus-visible, .ifig input:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
+.ifig .lbl { color: var(--muted); font-style: italic; margin-right: .3rem; }
+.ifig input[type=range] { width: 11rem; accent-color: var(--ink); vertical-align: middle; }
+.ifig .val { font-variant-numeric: tabular-nums; min-width: 4.6em; display: inline-block; text-align: left; }
+.ifig canvas { display: block; width: 100%; margin: 0 auto; touch-action: pan-y; }
+.ifig .panes { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; }
+.ifig .pane-title { font-size: .82em; color: var(--muted); font-style: italic; text-align: center; margin: 0 0 .25rem; }
+.ifig .readout { font-size: .86em; color: var(--muted); text-align: center; margin: .35rem 0 0; min-height: 1.3em; font-variant-numeric: tabular-nums; }
+.ifig .readout b { color: var(--ink); font-weight: 400; }
+.ifig .hint { font-size: .8em; color: var(--muted); text-align: center; margin: .2rem 0 0; }
+.ifig #m3 { cursor: grab; touch-action: none; }
+.ifig #pl-maze { cursor: crosshair; }
+@media (max-width: 34rem) { .ifig .panes { grid-template-columns: 1fr; } .ifig input[type=range] { width: 8.5rem; } }
+
+.m { white-space: nowrap; font-style: normal; }
+.m i { font-style: italic; }
+.m sub, .m sup { font-size: .72em; line-height: 0; }
+.ov { text-decoration: overline; }
+a.cite { white-space: normal; }
+.ifig .panes.wide-left { grid-template-columns: 3fr 2fr; align-items: center; }
+@media (max-width: 34rem) { .ifig .panes.wide-left { grid-template-columns: 1fr; } }
+.caption .m { font-size: 1em; }
+/* code in the colours of VS Code's Dark+ theme */
+pre.code { background: #1e1e1e; color: #d4d4d4; border: 0; border-radius: 8px; padding: 1rem 1.2rem; box-shadow: 0 1px 6px rgba(0,0,0,.18); }
+pre.code code { font-size: .92rem; line-height: 1.6; }
+pre.code .c1, pre.code .c, pre.code .cm { color: #6a9955; font-style: normal; }
+pre.code .k, pre.code .kn, pre.code .kc, pre.code .ow { color: #c586c0; }
+pre.code .kd, pre.code .kt { color: #569cd6; }
+pre.code .nf, pre.code .fm { color: #dcdcaa; }
+pre.code .nb, pre.code .bp { color: #4ec9b0; }
+pre.code .n { color: #9cdcfe; }
+pre.code .mi, pre.code .mf, pre.code .m { color: #b5cea8; }
+pre.code .s, pre.code .s1, pre.code .s2 { color: #ce9178; }
+pre.code .o, pre.code .p { color: #d4d4d4; }
+.papers { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; margin: 1.4rem 0 1.8rem; }
+.paper { display: block; color: var(--ink); text-align: center; }
+.paper:hover { text-decoration: none; }
+.paper img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); box-shadow: 0 1px 4px rgba(0,0,0,.08); transition: transform .15s, box-shadow .15s; }
+.paper:hover img { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.14); }
+.paper .pt { display: block; margin-top: .55rem; font-weight: 700; font-size: .86em; line-height: 1.25; color: var(--link); text-wrap: balance; }
+.paper .pv { display: block; font-size: .85em; color: var(--muted); font-style: italic; margin-top: .15rem; }
+@media (max-width: 30rem) { .papers { gap: .8rem; } .paper .pt { font-size: .8em; } }
+/* figures line up with the text column */
+main figure { width: 100%; margin-left: 0 !important; margin-right: 0 !important; }   /* same width as the text */
+main figure .caption, main figure .hint, main figure .readout { margin-left: auto; margin-right: auto; }
+main figure .caption { max-width: min(46rem, 92%); }
+figure img.plot { width: min(100%, 36rem); }
+.ifig .ctrl { font-size: .9em; }
+
+/* the two notes of a series: the series title, then the title of the part */
+.title-block .part { font-size: 1.2rem; line-height: 1.3; margin: 0 0 .5rem; text-align: center; text-wrap: balance; }
+/* the co-author, between the title and the date */
+.title-block .by { font-style: normal; margin: 0 0 .15rem; }
+/* Writing page: a series is named once, and its parts are listed under the name */
+ul.log li.series { display: block; }
+ul.log li.series > ul.log { padding-left: 1.3rem; }
+ul.log li.series .num { display: inline-block; min-width: 1.25em; }

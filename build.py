@@ -37,7 +37,8 @@ PAGES = {
     "research.html": "/research/",
     "publications.html": "/publications/",
     "writing.html": "/writing/",
-    "post.html": "/writing/planning-follows-a-straight-path/",
+    "cognitive-maps-1.html": "/writing/cognitive-maps-1-place-cells/",
+    "cognitive-maps-2.html": "/writing/cognitive-maps-2-learning-from-experience/",
 }
 NAV = [  # label, target, key
     ("Home", "index.html", "home"),
