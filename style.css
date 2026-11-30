@@ -293,6 +293,11 @@ main.post figure video { width: min(100%, 36rem); }
 .ifig .panes { max-width: 42rem; margin-left: auto; margin-right: auto; }
 /* Figure 1 of each note: two panels side by side (the track and the firing rates; the maze and its chart) */
 .ifig .panes.track { align-items: center; max-width: none; }
-/* Part I, Figure 6: the tiling of the maze and the map */
-.ifig #sc-tiles, .ifig #sc-map { cursor: crosshair; }
-@media (max-width: 34rem) { main.post figure .caption { text-align: left; } }
+/* Part I, Figure 4: one cell, all cells, the population */
+.ifig .panes.three { grid-template-columns: 1fr 1fr 1fr; gap: .9rem; max-width: none; }
+.ifig #sc-cell, .ifig #sc-tiles, .ifig #sc-map { cursor: crosshair; }
+@media (max-width: 34rem) {
+  .ifig .panes.three { grid-template-columns: 1fr 1fr; gap: .6rem; }   /* the two mazes side by side, the map below */
+  .ifig .panes.three > :last-child { grid-column: 1 / -1; }
+  main.post figure .caption { text-align: left; }
+}
