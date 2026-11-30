@@ -24,7 +24,7 @@
 
   <noscript><p><i>The interactive figures on this page need JavaScript. The text, the clips and the other figures do not.</i></p></noscript>
 
-  <p>In a classic experiment from 1930, rats explored a complex maze for ten days with no food at the goal (<a class="cite" href="https://scholar.google.com/scholar?q=Tolman+Honzik+1930+Introduction+and+removal+of+reward+and+maze+performance+in+rats">Tolman and Honzik, 1930</a>). They did not seem to learn much. Then food was introduced, and on the following trials these rats took nearly as few wrong turns as rats that had been rewarded from the start. <b>Exploration had taught them far more than their behaviour had revealed.</b></p>
+  <p>In a classic experiment from 1930, rats explored a complex maze for ten days with no food at the goal (<a class="cite" href="https://scholar.google.com/scholar?q=Tolman+Honzik+1930+Introduction+and+removal+of+reward+and+maze+performance+in+rats">Tolman and Honzik, 1930</a>). They did not seem to learn much. Then food was introduced, and on the following trials these rats took nearly as few wrong turns as rats that had been rewarded from the start. Exploration had taught them far more than their behaviour had revealed.</p>
 
   <figure class="ifig" id="fig-rat">
     <div class="ctrl"><button class="btn" id="rat-play">play</button><span><input type="range" id="rat-day" min="1" max="16" step="1" value="1" aria-label="day"><span class="val" id="rat-dayv">day 1</span></span><button class="btn" id="rat-reset">new rat</button></div>
@@ -38,9 +38,9 @@
 
   <p><a href="cognitive-maps-1.html">Part I</a> of this series described what such a map can be when the statistics of the wandering are known. This note asks whether the map can be learned from experience alone (<a class="cite" href="https://arxiv.org/abs/2609.38383">Kong et al., 2026</a>).</p>
 
-  <p><i>How is a map learned?</i> We will see that <b>wandering is enough</b>. <b>A random walk, with no goal and no reward, already contains the map.</b></p>
+  <p><i>How is a map learned?</i> We will see that wandering is enough. A random walk, with no goal and no reward, already contains the map.</p>
 
-  <p><i>Why is a map useful?</i> Because <b>a map-like representation makes planning easy</b>. On the right map, finding a route is just walking toward the goal.</p>
+  <p><i>Why is a map useful?</i> Because a map-like representation makes planning easy. On the right map, finding a route is just walking toward the goal.</p>
 
   <p>The search for a route does not disappear. It is done in advance, when the map is built, and the same map then serves every goal.</p>
 
@@ -65,14 +65,21 @@
 
   <p>There is still a gap. In <a href="cognitive-maps-1.html">Part I</a>, we computed the kernel from the one-step matrix of the walk, which means we already knew where the walls are. An animal does not know that, and neither does a robot. All it has is its own stream of observations as it wanders. Is that enough?</p>
 
-  <p>This is the question of our paper, <a class="cite" href="https://arxiv.org/abs/2609.38383">Kong et al. (2026)</a>. Take pairs from the walk: the observation now, and the observation <span class="m"><i>t</i></span> steps later, <span class="m">(<i>x</i><sub><i>s</i></sub>, <i>x</i><sub><i>s</i>+<i>t</i></sub>)</span>. The real pairs tell us what is reachable in <span class="m"><i>t</i></span> steps. We learn a score for every pair,</p>
+  <p>Take pairs from the walk: the observation now, and the observation <span class="m"><i>t</i></span> steps later, <span class="m">(<i>x</i><sub><i>s</i></sub>, <i>x</i><sub><i>s</i>+<i>t</i></sub>)</span>. The real pairs tell us what is reachable in <span class="m"><i>t</i></span> steps. We model the kernel with an energy-based model (EBM), which is a simple choice:</p>
 
   <div class="eq">
-    <span class="tex">G(x, y, t) \;=\; \beta_0(t)\, \langle\, h(x,t),\; g(y,t) \,\rangle + \beta_1(t)</span>
+    <span class="tex">p(y \mid x,\, t) \;\approx\; p_0(y)\; \exp G(x, y, t)</span>
     <span class="no">(2)</span>
   </div>
 
-  <p>where <span class="m"><i>h</i></span> and <span class="m"><i>g</i></span> are unit vectors produced by a neural network that reads the observation and the horizon, and <span class="m"><i>β</i><sub>0</sub></span> and <span class="m"><i>β</i><sub>1</sub></span> are two numbers learned for each horizon. The score should be high for pairs that really occur <span class="m"><i>t</i></span> steps apart, and low for random pairs. More precisely, it is trained to approximate <span class="m">log [<i>p</i>(<i>y</i> | <i>x</i>, <i>t</i>) / <i>p</i><sub>0</sub>(<i>y</i>)]</span>, where <span class="m"><i>p</i><sub>0</sub></span> is a reference distribution over observations. The training is contrastive: the model must tell a real pair from a pair whose second member is drawn from <span class="m"><i>p</i><sub>0</sub></span>.</p>
+  <p>Here <span class="m"><i>p</i><sub>0</sub></span> is a reference distribution over observations. The energy is <span class="m">−<i>G</i></span>, and <span class="m"><i>G</i></span> is a score for every pair,</p>
+
+  <div class="eq">
+    <span class="tex">G(x, y, t) \;=\; \beta_0(t)\, \langle\, h(x,t),\; g(y,t) \,\rangle + \beta_1(t)</span>
+    <span class="no">(3)</span>
+  </div>
+
+  <p>where <span class="m"><i>h</i></span> and <span class="m"><i>g</i></span> are unit vectors produced by a neural network that reads the observation and the horizon, and <span class="m"><i>β</i><sub>0</sub></span> and <span class="m"><i>β</i><sub>1</sub></span> are two numbers learned for each horizon. So apart from these two numbers, the score is just an inner product of two vectors. The score should be high for pairs that really occur <span class="m"><i>t</i></span> steps apart, and low for random pairs. The training is contrastive: the model must tell a real pair from a pair whose second member is drawn from <span class="m"><i>p</i><sub>0</sub></span>.</p>
 
   <p>The agent needs no reward and no goal for this. It does not even need to know which actions it took.</p>
 
@@ -81,27 +88,27 @@
       <source src="assets/video/map-learn.mp4" type="video/mp4">
       <source src="assets/video/map-learn.webm" type="video/webm">
     </video>
-    <p class="caption"><b>Video 1.</b> Learning from one random walk as the walk gets longer. Top row: the learned <span class="m">exp <i>G</i>(<i>x</i>, <i>y</i>, <i>t</i>)</span> for one goal <span class="m"><i>y</i></span> (star), at three horizons. Cells not yet visited are blank. Bottom row: the exact ratio <span class="m"><i>p</i>(<i>y</i> | <i>x</i>, <i>t</i>) / <i>p</i><sub>0</sub>(<i>y</i>)</span>. After four million steps the correlation between the two, over all pairs of places, is 0.97, 0.99 and 0.96 at these horizons. (The two encoders are tied, <span class="m"><i>g</i> = <i>h</i></span>. The maze has 873 cells, so the average over the pairs of the walk is taken exactly, from counts.)</p>
+    <p class="caption"><b>Figure 2.</b> Learning from one random walk as the walk gets longer. Top row: the learned <span class="m">exp <i>G</i>(<i>x</i>, <i>y</i>, <i>t</i>)</span> for one goal <span class="m"><i>y</i></span> (star), at three horizons. Cells not yet visited are blank. Bottom row: the exact ratio <span class="m"><i>p</i>(<i>y</i> | <i>x</i>, <i>t</i>) / <i>p</i><sub>0</sub>(<i>y</i>)</span>. After four million steps the correlation between the two, over all pairs of places, is 0.97, 0.99 and 0.96 at these horizons. (The two encoders are tied, <span class="m"><i>g</i> = <i>h</i></span>. The maze has 873 cells, so the average over the pairs of the walk is taken exactly, from counts.)</p>
   </figure>
 
-  <p>Video 1 trains this model in the six-room maze of Part I, with a small network that reads the position. The model starts knowing nothing. As the walk gets longer, its picture of the maze approaches the true kernel.</p>
+  <p>Figure 2 trains this model in the six-room maze of Part I, with a small network that reads the position. The model starts knowing nothing. As the walk gets longer, its picture of the maze approaches the true kernel.</p>
 
-  <p>Now compare equations (1) and (2). They say nearly the same thing: the inner product of two position vectors at horizon <span class="m"><i>t</i></span> tells how reachable one place is from the other. There are two differences. In (1) the kernel is given, and the non-negative vectors become place fields. In (2) the kernel is learned from samples, and the vectors come from a network, so the observation can be an image and not only a position.</p>
+  <p>Now compare equations (1) and (3). They say nearly the same thing: the inner product of two position vectors at horizon <span class="m"><i>t</i></span> tells how reachable one place is from the other. There are two differences. In (1) the kernel is given, and the non-negative vectors become place fields. In (3) the kernel is learned from samples, and the vectors come from a network, so the observation can be an image and not only a position.</p>
 
-  <p>The geometry is the same too. With tied encoders (<a class="cite" href="https://arxiv.org/abs/2609.38383">Kong et al., 2026</a>),</p>
+  <p>The geometry is the same too. With tied encoders,</p>
 
   <div class="eq">
     <span class="tex">G(y, y, t) - G(x, y, t) \;=\; \dfrac{\beta_0(t)}{2}\; \Vert\, h(x,t) - h(y,t) \,\Vert^2</span>
-    <span class="no">(3)</span>
+    <span class="no">(4)</span>
   </div>
 
   <p>so the score toward a goal is again a distance on the map, just as in Part I.</p>
 
-  <p>Planning in the paper works as in Part I (<a class="cite" href="https://arxiv.org/abs/2609.38383">Kong et al., 2026</a>). A separate model, learned from single steps, predicts where each action <span class="m"><i>a</i></span> would lead, <span class="m"><i>x̂</i><sup><i>a</i></sup></span>. The progress of an action at horizon <span class="m"><i>t</i></span> is <span class="m">exp <i>G</i>(<i>x̂</i><sup><i>a</i></sup>, <i>y</i>, <i>t</i>)</span> −<span class="m"> exp <i>G</i>(<i>x</i>, <i>y</i>, <i>t</i>)</span>. The paper combines the horizons in two ways. <b>Greedy planning</b> (GP) takes the action with the largest progress at any single horizon. <b>Potential-ascent planning</b> (PAP) takes the action with the largest progress averaged over horizons; the current position then drops out, so actions are ranked by one potential, the sum of exp <i>G</i> over horizons, which with exact predictions only rises, so no place is visited twice. Either way, the agent sees where it lands and plans again. As in Part I, it selects shorter horizons as it approaches the goal.</p>
+  <p>Planning works as in Part I. A separate model, learned from single steps, predicts where each action <span class="m"><i>a</i></span> would lead, <span class="m"><i>x̂</i><sup><i>a</i></sup></span>. The progress of an action at horizon <span class="m"><i>t</i></span> is <span class="m">exp <i>G</i>(<i>x̂</i><sup><i>a</i></sup>, <i>y</i>, <i>t</i>)</span> −<span class="m"> exp <i>G</i>(<i>x</i>, <i>y</i>, <i>t</i>)</span>. The horizons can be combined in two ways. <i>Greedy planning</i> (GP) takes the action with the largest progress at any single horizon. <i>Potential-ascent planning</i> (PAP) takes the action with the largest progress averaged over horizons; the current position then drops out, so actions are ranked by one potential, the sum of exp <i>G</i> over horizons, which with exact predictions only rises, so no place is visited twice. Either way, the agent sees where it lands and plans again. As in Part I, it selects shorter horizons as it approaches the goal.</p>
 
   <p>Does it work at scale? In the paper, models trained on four million steps of this walk plan in the Large and Giant mazes of OGBench. On random start and goal pairs they reach the goal in 0.97 to 0.98 of trials on Large and 0.88 to 0.90 on Giant. Offline reinforcement learning trained on the same walk also solves Large, but reaches at most 0.53 on Giant, and at most 0.27 on the five official Giant tasks, where GP and PAP reach 0.80 and 0.92. From overhead images we reach 0.95 on Large and 0.70 to 0.78 on Giant (<a class="cite" href="https://arxiv.org/abs/2609.38383">Kong et al., 2026</a>).</p>
 
-  <p>Try it with our trained models in Figure 2.</p>
+  <p>Try it with our trained models in Figure 3.</p>
 
   <figure class="ifig" id="fig-planner">
     <div class="ctrl">
@@ -114,10 +121,10 @@
     <canvas id="pl-strip" aria-label="Horizon used at every step; hover to scrub along the route"></canvas>
     <p class="readout" id="pl-read">loading the trained model…</p>
     <p class="hint">Click anywhere for a start, then a goal. Hover the strip, or drag along it, to scrub.</p>
-    <p class="caption"><b>Figure 2.</b> Our trained models, planning live. Colour: <span class="m">exp <i>G</i>(<i>x</i>, <i>y</i>, <i>t</i>)</span> at the current horizon (<i>exact</i>: the true <span class="m"><i>p</i>(<i>y</i> | <i>x</i>, <i>t</i>)</span>). As in the paper, each decision scores 36 headings 3 units out and walks 15 steps along the best; a point sliding along walls stands in for the simulator.</p>
+    <p class="caption"><b>Figure 3.</b> Our trained models, planning live. Colour: <span class="m">exp <i>G</i>(<i>x</i>, <i>y</i>, <i>t</i>)</span> at the current horizon (<i>exact</i>: the true <span class="m"><i>p</i>(<i>y</i> | <i>x</i>, <i>t</i>)</span>). As in the paper, each decision scores 36 headings 3 units out and walks 15 steps along the best; a point sliding along walls stands in for the simulator.</p>
   </figure>
 
-  <p><b>And the cognitive map is there, although nobody asked for it.</b> No distance and no route was given as supervision. Still, the learned vectors behave like the maps of Part I. In the Large maze, the rank correlation between embedding distance and shortest-path distance is 0.95 for near pairs and −0.01 for far pairs at horizon 1, and 0.58 and 0.97 at horizon 256 (<a class="cite" href="https://arxiv.org/abs/2609.38383">Kong et al., 2026</a>). Figure 3 shows them: short horizons keep the floor plan, long horizons keep only how the corridors connect.</p>
+  <p>And the cognitive map is there, although nobody asked for it. No distance and no route was given as supervision. Still, the learned vectors behave like the maps of Part I. In the Large maze, the rank correlation between embedding distance and shortest-path distance is 0.95 for near pairs and −0.01 for far pairs at horizon 1, and 0.58 and 0.97 at horizon 256. Figure 4 shows them: short horizons keep the floor plan, long horizons keep only how the corridors connect.</p>
 
   <figure class="ifig" id="fig-map3d">
     <div class="ctrl">
@@ -130,18 +137,18 @@
       <div><p class="pane-title">maze</p><canvas id="m3-maze" aria-label="Maze coloured by region"></canvas></div>
       <div><p class="pane-title">learned map, drag to turn</p><canvas id="m3" aria-label="3D view of the learned embedding"></canvas></div>
     </div>
-    <p class="caption"><b>Figure 3.</b> The learned vectors <span class="m"><i>h</i>(<i>x</i>, <i>t</i>)</span> in 3D (t-SNE, one fit per horizon). Hover or tap to match cells; drag to turn.</p>
+    <p class="caption"><b>Figure 4.</b> The learned vectors <span class="m"><i>h</i>(<i>x</i>, <i>t</i>)</span> in 3D (t-SNE, one fit per horizon). Hover or tap to match cells; drag to turn.</p>
   </figure>
 
-  <p><b>The recipe is not tied to positions.</b> From first-person images in a simulated apartment, the agent reaches the goal in 0.71 of the corner tasks (random actions: 0.38). On a robot-arm task (OGBench cube-single) it reaches 0.92, and noisy data alone (0.91) teach it as well as expert data (0.88) (<a class="cite" href="https://arxiv.org/abs/2609.38383">Kong et al., 2026</a>).</p>
+  <p>The recipe is not tied to positions. From first-person images in a simulated apartment, the agent reaches the goal in 0.71 of the corner tasks (random actions: 0.38). On a robot-arm task (OGBench cube-single) it reaches 0.92, and noisy data alone (0.91) teach it as well as expert data (0.88).</p>
 
   <h2>Takeaway</h2>
 
-  <p><b>Wandering is enough to learn a map.</b> A random walk contains the geometry of the environment at every horizon.</p>
+  <p>Wandering is enough to learn a map. A random walk contains the geometry of the environment at every horizon.</p>
 
-  <p><b>A map makes planning easy.</b> On the map, moving toward the goal means reducing a distance, so planning becomes a sequence of local steps, and the agent picks the horizon that has a signal where it stands.</p>
+  <p>A map makes planning easy. On the map, moving toward the goal means reducing a distance, so planning becomes a sequence of local steps, and the agent picks the horizon that has a signal where it stands.</p>
 
-  <p><b>The map can be learned from experience alone,</b> without a given kernel, without rewards, and without policy optimization (<a class="cite" href="https://arxiv.org/abs/2609.38383">Kong et al., 2026</a>). <b>What is still open is transfer:</b> each map here is learned within one environment.</p>
+  <p>The map can be learned from experience alone, without a given kernel, without rewards, and without policy optimization. What is still open is transfer: each map here is learned within one environment.</p>
 
   <h2>References</h2>
 
