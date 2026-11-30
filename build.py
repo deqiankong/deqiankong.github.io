@@ -108,8 +108,15 @@ def tex(match: re.Match) -> str:
 # never shows a new page with an old, cached stylesheet.
 CSS_VERSION = hashlib.sha256((root / "style.css").read_bytes()).hexdigest()[:8]
 
+def include(match: re.Match) -> str:
+    # <!--include:cognitive-maps/figures.js--> stands for that file in src/. The notes keep their
+    # figure data and scripts there, so that the note itself holds only its text.
+    return (src / match.group(1)).read_text().strip("\n")
+
+
 for name, url in PAGES.items():
     page = (src / name).read_text()
+    page = re.sub(r"<!--include:([\w./-]+)-->", include, page)
     page = re.sub(r"<!--masthead:(\w+)-->", masthead, page)
     page = page.replace("<!--footer-->", FOOTER)
     page = page.replace("<!--cat-->", (src / "cat.svg").read_text().strip())
