@@ -287,3 +287,17 @@ figure img.plot { width: min(100%, 36rem); }
 ul.log li.series { display: block; }
 ul.log li.series > ul.log { padding-left: 1.3rem; }
 ul.log li.series .num { display: inline-block; min-width: 1.25em; }
+/* figures in the notes: the caption is set like the text, as in a paper, under a figure of moderate width */
+main.post figure .caption { text-align: justify; max-width: none; margin-left: 0; margin-right: 0; }
+main.post figure video { width: min(100%, 36rem); }
+.ifig .panes { max-width: 42rem; margin-left: auto; margin-right: auto; }
+/* Figure 1 of each note: two panels side by side (the track and the firing rates; the maze and its chart) */
+.ifig .panes.track { align-items: center; max-width: none; }
+/* Part I, Figure 3: one cell, all cells, the population */
+.ifig .panes.three { grid-template-columns: 1fr 1fr 1fr; gap: .9rem; max-width: none; }
+.ifig #sc-cell, .ifig #sc-tiles, .ifig #sc-map { cursor: crosshair; }
+@media (max-width: 34rem) {
+  .ifig .panes.three { grid-template-columns: 1fr 1fr; gap: .6rem; }   /* the two mazes side by side, the map below */
+  .ifig .panes.three > :last-child { grid-column: 1 / -1; }
+  main.post figure .caption { text-align: left; }
+}

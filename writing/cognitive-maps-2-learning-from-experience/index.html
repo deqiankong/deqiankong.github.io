@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="How the map is learned from experience alone, with no given transition kernel and no reward, and used for planning. Part II of two.">
 <title>Cognitive maps for path planning, II: Learning the map from experience · Deqian Kong</title>
-<link rel="stylesheet" href="/style.css?v=d5910aef">
+<link rel="stylesheet" href="/style.css?v=89a63bca">
 </head>
 <body>
 
@@ -39,9 +39,9 @@
 
   <figure class="ifig" id="fig-rat">
     <div class="ctrl"><button class="btn" id="rat-play">play</button><span><input type="range" id="rat-day" min="1" max="16" step="1" value="1" aria-label="day"><span class="val" id="rat-dayv">day 1</span></span><button class="btn" id="rat-reset">new rat</button></div>
-    <canvas id="rat-maze" aria-label="A simulated rat in a maze"></canvas>
+    <div class="panes track"><div><canvas id="rat-maze" aria-label="A simulated rat in a maze"></canvas></div>
+      <div><canvas id="rat-chart" aria-label="Wrong turns per day"></canvas></div></div>
     <p class="readout" id="rat-read"></p>
-    <canvas id="rat-chart" aria-label="Wrong turns per day"></canvas>
     <p class="caption"><b>Figure 1.</b> A simulated rat. Food appears on day 11.</p>
   </figure>
 
@@ -59,7 +59,7 @@
 
   <p>This section repeats what we need from <a href="/writing/cognitive-maps-1-place-cells/">Part I</a>. As there, picture an agent wandering in a maze: at every step it moves to one of the eight neighbouring cells, or stays.</p>
 
-  <p>If the agent starts at <span class="m"><i>x</i></span> and wanders for <span class="m"><i>t</i></span> steps, how likely is it to be at <span class="m"><i>y</i></span>? Call this probability <span class="m"><i>p</i>(<i>y</i> | <i>x</i>, <i>t</i>)</span>. It is the transition kernel of the walk, and we call <span class="m"><i>t</i></span> the horizon (the papers write <span class="m"><i>τ</i></span>). A short horizon tells how far apart two nearby places are. A long horizon tells which regions connect.</p>
+  <p>If the agent starts at <span class="m"><i>x</i></span> and wanders for <span class="m"><i>t</i></span> steps, how likely is it to be at <span class="m"><i>y</i></span>? Call this probability <span class="m"><i>p</i>(<i>y</i> | <i>x</i>, <i>t</i>)</span>. It is the transition kernel of the walk, and we call <span class="m"><i>t</i></span> the horizon. A short horizon tells how far apart two nearby places are. A long horizon tells which regions connect.</p>
 
   <p>In Part I, every place <span class="m"><i>x</i></span> has a vector <span class="m"><i>h</i>(<i>x</i>, <i>t</i>)</span> at every horizon, the firing rates of a population of cells, and two places have similar vectors if the walk can easily get from one to the other:</p>
 
@@ -237,7 +237,7 @@ function init() {
   }
 
   function draw() {
-    const w0 = Math.min(cv.parentElement.clientWidth, 860), r = DPR(), asp = w0 < 480 ? .56 : .4;
+    const w0 = Math.min(cv.parentElement.clientWidth, 560), r = DPR(), asp = w0 < 480 ? .56 : .4;
     cv.style.width = w0 + "px"; cv.style.height = (w0 * asp) + "px"; cv.width = Math.round(w0 * r); cv.height = Math.round(w0 * asp * r);
     geometry();
     const g = cv.getContext("2d"), { W, H, a, b, tw } = G, k = Math.min(S.frames - 1, Math.floor(t));
@@ -260,7 +260,7 @@ function init() {
     drawFields(k);
   }
   function drawFields(k) {
-    const w0 = Math.min(fv.parentElement.clientWidth, 860), r = DPR(), row = 24, hCss = row * N + 52;
+    const w0 = Math.min(fv.parentElement.clientWidth, 560), r = DPR(), row = 20, hCss = row * N + 52;
     fv.style.width = w0 + "px"; fv.style.height = hCss + "px"; fv.width = Math.round(w0 * r); fv.height = Math.round(hCss * r);
     const g = fv.getContext("2d"), w = fv.width, h = fv.height, pl = 62 * r, pr = 14 * r, pt = 10 * r, pb = 40 * r, rh = (h - pt - pb) / N;
     const occ = new Float32Array(BINS), cnt = new Float32Array(BINS * N);
@@ -449,7 +449,7 @@ function initRat() {
     g.fillStyle = "#d9a92e"; dot(g, x + s * .1, y + s * .15, s * .07, "#d9a92e"); dot(g, x + s * .3, y + s * .2, s * .05, "#d9a92e");
   }
   function draw() {
-    sizeCanvas(cv, ny / nx, 860); const g = cv.getContext("2d"), V = gridView(cv, ny, nx), r = DPR(), run = runs[day - 1];
+    sizeCanvas(cv, ny / nx, 560); const g = cv.getContext("2d"), V = gridView(cv, ny, nx), r = DPR(), run = runs[day - 1];
     const visits = Float32Array.from(run.before); for (let q = 1; q <= idx; q++) visits[run.path[q]] += 1;
     g.clearRect(0, 0, cv.width, cv.height);
     let vmax = 1; for (let k = 0; k < nx * ny; k++) vmax = Math.max(vmax, visits[k]);
@@ -474,7 +474,7 @@ function initRat() {
     drawChart();
   }
   function drawChart() {
-    const r = sizeFixed(ch, 200, 860), g = ch.getContext("2d"), w = ch.width, h = ch.height, pl = 58 * r, pr = 14 * r, pt = 16 * r, pb = 40 * r;
+    const r = sizeFixed(ch, 210, 560), g = ch.getContext("2d"), w = ch.width, h = ch.height, pl = 58 * r, pr = 14 * r, pt = 16 * r, pb = 40 * r;
     g.clearRect(0, 0, w, h); g.strokeStyle = MUTED(); g.fillStyle = MUTED(); g.lineWidth = r; g.font = `${Math.round(14 * r)}px ${SERIF()}`;
     g.beginPath(); g.moveTo(pl, pt); g.lineTo(pl, h - pb); g.lineTo(w - pr, h - pb); g.stroke();
     const errors = runs.map(u => u.err), ymax = Math.max(4, ...errors) * 1.1, X = d => pl + (d - .5) / 16 * (w - pl - pr), Y = e => h - pb - e / ymax * (h - pt - pb);
@@ -527,7 +527,7 @@ async function initSpread() {
     for (const w of walkers) for (let i = 0; i < steps; i++) { const o = Math.floor(Math.random() * 9); const nb = M.nbr[w.c]; if (o < 8) { /* one of eight directions: allowed ones are nb, blocked ones stay */ if (o < nb.length) w.c = nb[o]; } }
   }
   function draw() {
-    sizeCanvas(cv, M.ny / M.nx, 1080); const r = DPR(), k = Math.round(s), p = snaps[Math.min(KMAX, k)]; let mx = 0; for (const v of p) mx = Math.max(mx, v);
+    sizeCanvas(cv, M.ny / M.nx, 520); const r = DPR(), k = Math.round(s), p = snaps[Math.min(KMAX, k)]; let mx = 0; for (const v of p) mx = Math.max(mx, v);
     V = drawSix(cv, M, x => viridis(p[x] / mx));
     const g = cv.getContext("2d");
     for (const w of walkers) { const [i, j] = M.rc[w.c]; dot(g, V.cx(j) + w.jx * V.s * .8, V.cy(i) + w.jy * V.s * .8, 1.6 * r, "rgba(255,255,255,.9)"); }
@@ -664,7 +664,7 @@ async function initPlanExact() {
   }
   const cur = () => scrub >= 0 ? scrub : Math.min(shown, path.length - 1);
   function draw() {
-    sizeCanvas(cv, M.ny / M.nx, 1080); const r = DPR(), i = cur(), idle = scrub < 0 && shown >= path.length - 1;
+    sizeCanvas(cv, M.ny / M.nx, 560); const r = DPR(), i = cur(), idle = scrub < 0 && shown >= path.length - 1;
     const k = picks.length ? picks[Math.min(i, picks.length - 1)] : T - 1, q = Q[k]; let mx = 0; for (const v of q) mx = Math.max(mx, v);
     V = drawSix(cv, M, x => viridis(q[x] / mx)); const g = cv.getContext("2d");
     if (path.length > 1) { g.lineJoin = "round"; g.lineCap = "round"; g.beginPath(); for (let j = 0; j <= i; j++) { const [a, b] = M.rc[path[j]]; g.lineTo(V.cx(b), V.cy(a)); }
@@ -678,7 +678,7 @@ async function initPlanExact() {
       : (ok ? `reached the goal in <b>${path.length - 1}</b> steps; the shortest route has <b>${D}</b>` : `no route found`) + ` <span style="opacity:.75">· next click places the ${next}</span>`;
   }
   function drawStrip() {
-    const r = sizeFixed(st, 84, 1080), g = st.getContext("2d"), w = st.width, h = st.height, pl = 46 * r, pr = 10 * r, pt = 8 * r, pb = 20 * r;
+    const r = sizeFixed(st, 84, 560), g = st.getContext("2d"), w = st.width, h = st.height, pl = 46 * r, pr = 10 * r, pt = 8 * r, pb = 20 * r;
     g.clearRect(0, 0, w, h); g.font = `${Math.round(11 * r)}px ${SERIF()}`; g.fillStyle = MUTED(); g.strokeStyle = MUTED(); g.lineWidth = r;
     const Y = k => pt + (1 - k / (T - 1)) * (h - pt - pb), N = Math.max(1, picks.length), X = j => pl + j / N * (w - pl - pr);
     g.beginPath(); g.moveTo(pl, pt); g.lineTo(pl, h - pb); g.lineTo(w - pr, h - pb); g.stroke();
@@ -831,7 +831,7 @@ function initPlanner() {
   function modeOf(a) { const c = {}; let b = a[0]; for (const v of a) { c[v] = (c[v] || 0) + 1; if (c[v] > c[b]) b = v; } return b; }
   const currentStep = () => scrub >= 0 ? scrub : Math.min(shown, path.length - 1);
   function drawMaze(m) {
-    const g = m.grid; sizeCanvas(cv, g.h / g.w, 1080); L = lay(cv, g); const c = cv.getContext("2d"), r = DPR(); c.clearRect(0, 0, cv.width, cv.height);
+    const g = m.grid; sizeCanvas(cv, g.h / g.w, 520); L = lay(cv, g); const c = cv.getContext("2d"), r = DPR(); c.clearRect(0, 0, cv.width, cv.height);
     c.fillStyle = WALL; c.fillRect(L.ox, L.oy, g.w * L.s, g.h * L.s);
     const i = currentStep(), idle = scrub < 0 && shown >= path.length - 1;
     const t = goal && picks.length ? (idle ? modeOf(picks) : picks[Math.max(0, Math.min(i, picks.length - 1))]) : (goal ? tmaxIndex() : -1);
@@ -850,7 +850,7 @@ function initPlanner() {
       const w = c.measureText(txt).width; c.fillStyle = "rgba(255,253,246,.88)"; c.fillRect(L.ox + 4 * r, L.oy + 3 * r, w + 10 * r, 18 * r); c.fillStyle = INK(); c.fillText(txt, L.ox + 9 * r, L.oy + 5 * r); }
   }
   function drawStrip(m) {
-    const r = sizeFixed(st, 84, 1080), c = st.getContext("2d"), w = st.width, h = st.height, pl = 46 * r, pr = 10 * r, pt = 8 * r, pb = 20 * r;
+    const r = sizeFixed(st, 84, 520), c = st.getContext("2d"), w = st.width, h = st.height, pl = 46 * r, pr = 10 * r, pt = 8 * r, pb = 20 * r;
     c.clearRect(0, 0, w, h); c.font = `${Math.round(11 * r)}px ${SERIF()}`; c.fillStyle = MUTED(); c.strokeStyle = MUTED(); c.lineWidth = r;
     const T = m.T - 1, yOf = t => pt + (1 - t / T) * (h - pt - pb), N = Math.max(1, picks.length), xOf = j => pl + j / N * (w - pl - pr);
     c.beginPath(); c.moveTo(pl, pt); c.lineTo(pl, h - pb); c.lineTo(w - pr, h - pb); c.stroke();
@@ -887,6 +887,7 @@ function initPlanner() {
   window.addEventListener("resize", redraw); switchMaze("large");
 }
 
+window.__mapfig = { sixRooms, gzJSON, viridis, REGION, sizeCanvas, seg, onVisible, loop, dot, fmtT, drawSix, DPR, INK, PAPER, CALM, b64bytes };
 function boot() {
   if (!("DecompressionStream" in window)) { document.querySelectorAll(".ifig .readout").forEach(e => e.textContent = "This browser is too old for the interactive figures."); }
   for (const id of ["ar-plot", "md-maze", "md-map", "m3-maze", "p6-strip", "pl-strip"]) { const c = document.getElementById(id); if (!c) continue;
